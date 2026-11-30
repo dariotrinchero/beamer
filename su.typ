@@ -26,9 +26,10 @@
  * )
  *
  * #title-slide()
- * #outline-slide()
+ * #outline-slide()    // or #outline-slide[..] for custom content, e.g. #outline(depth: 1)
  * = Section            // section slide
- * == Slide title       // regular slide; use #slide(subtitle: ..)[..] directly after for subtitle
+ * == Slide title       // regular slide
+ * === Slide subtitle   // optional; directly after slide title
  * #show: backmatter    // disable active slide indicator from here on
  * #bibliography-slide(bibliography("references.bib"))
  * -------------------------------------------------------------------------------------------------
@@ -174,14 +175,16 @@
 // Marker for itemize, sitting on baseline (cf. Beamer `rectangles` inner theme)
 #let list-marker(color: colors.edu-blue, size: 3.8pt) = box(square(size: size, fill: color))
 
-// Marker for enumerate; number (integer or content) in a filled square, slightly below baseline
-#let enum-marker(color: colors.edu-blue, size: 6.3pt, n) = box(
-  move(dy: 1.5pt, rect(
+// Marker for enumerate; number (integer or content) in a filled square (size as Beamer's 2.25ex), its
+// bottom a touch below the baseline. The number is placed so that its baseline does not become the
+// box's (which would sink the square)
+#let enum-marker(color: colors.edu-blue, size: 6.72pt, n) = box(
+  move(dy: 0.4pt, rect(
     fill: color,
     width: size,
     height: size,
     inset: 0pt,
-    align(center + horizon, text(fill: white, size: sizes.tiny, [#n]))
+    place(center + horizon, text(fill: white, size: sizes.tiny, [#n]))
   ))
 )
 
@@ -231,7 +234,7 @@
  **************************************************************************************************/
 
 #let outlines(it) = {
-  set heading(numbering: "1")
+  set heading(numbering: "1.1") // as in outline & PDF bookmarks
   set outline(title: none, indent: list-indent, depth: 2)
 
   show outline.entry: it => {
@@ -317,6 +320,13 @@
 
 // Frame title bar with progress wheel, mirroring the TikZ in `beamerthemesu.sty`
 #let frame-header(self, title: none, subtitle: none) = align(top, context {
+  // `auto` subtitle is the current slide's level-3 heading, if any
+  let subtitle = if subtitle == auto {
+    let heading = utils.current-heading(level: 3, depth: 3)
+    if heading != none { heading.body }
+  } else {
+    subtitle
+  }
   let f = utils.slide-counter.get().first()
   let t = utils.last-slide-counter.final().first()
   let w = cm(self.store.paper.width)
@@ -396,10 +406,10 @@
  * Slides
  **************************************************************************************************/
 
-// Regular slide; title defaults to current level-2 heading
+// Regular slide; title & subtitle default to current level-2 & level-3 headings
 #let slide(
   title: auto,
-  subtitle: none,
+  subtitle: auto,
   align: auto,
   config: (:),
   repeat: auto,
@@ -562,12 +572,16 @@
 
 //--------------------------------------------------------------------------------------------------
 
-// Outline slide (not counted)
-#let outline-slide(title: [Talk Outline], config: (:)) = slide(
-  title: title,
-  config: utils.merge-dicts(config, config-common(freeze-slide-counter: true)),
-  outline(),
-)
+// Outline slide (not counted); optional trailing body replaces the generated `outline()`
+#let outline-slide(title: [Talk Outline], config: (:), ..body) = {
+  assert(body.named().len() == 0, message: "unexpected named arguments: " + repr(body.named()))
+  assert(body.pos().len() <= 1, message: "outline-slide takes at most one body")
+  slide(
+    title: title,
+    config: utils.merge-dicts(config, config-common(freeze-slide-counter: true)),
+    body.pos().at(0, default: outline()),
+  )
+}
 
 //--------------------------------------------------------------------------------------------------
 
@@ -633,6 +647,9 @@
   show: fonts
   show: lists
   show: outlines
+  // Level-3 headings are slide subtitles (see `frame-header`), so hide them from body & outlines
+  show heading.where(level: 3): set heading(outlined: false)
+  show heading.where(level: 3): none
 
   show: touying-slides.with(
     config-page(

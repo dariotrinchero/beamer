@@ -35,21 +35,20 @@
 //--------------------------------------------------------------------------------------------------
 
 == High-level overview
+=== With subtitle!
 
-#slide(subtitle: [With subtitle!])[
-  #note(title: [Nota Bene (Note)])[
-    Arrows#becomes logical connectives
-  ]
+#note(title: [Nota Bene (Note)])[
+  Arrows#becomes logical connectives
+]
 
-  #v(1fr)
-  #definition(title: [Definition])[
-    Example definition
-  ]
+#v(1fr)
+#definition(title: [Definition])[
+  Example definition
+]
 
-  #v(1fr)
-  #example(title: [Example])[
-    Example example#becomes-rev remark #bang
-  ]
+#v(1fr)
+#example(title: [Example])[
+  Example example#becomes-rev remark #bang
 ]
 
 //--------------------------------------------------------------------------------------------------

@@ -59,7 +59,7 @@ Most-used Beamer constructs and their equivalents here. Overlays & columns come 
 | outline frame                             | `#outline-slide()` (generated from sections)                      |
 | `\section{Title}`                         | `= Title`                                                         |
 | `\begin{frame}\frametitle{Title}`         | `== Title`; content follows, no `\end{frame}`                     |
-| `\framesubtitle{Sub}`                     | `#slide(subtitle: [Sub])[..]` directly after `== Title`           |
+| `\framesubtitle{Sub}`                     | `=== Sub` directly after `== Title`                               |
 | `\begin{frame}[t]`                        | `#slide(align: top)[..]`                                          |
 | `[fragile]` & `\verb\|x\|`                | `` `x` ``; nothing is fragile                                     |
 | `\pause`                                  | `#pause`                                                          |
