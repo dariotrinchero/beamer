@@ -15,7 +15,7 @@ showing off the basic layout and some key features:
 <p float="left">
 <img src="https://github.com/dariotrinchero/beamer/releases/download/latest/presentation-1.png" width="70%">
 <img src="https://github.com/dariotrinchero/beamer/releases/download/latest/presentation-3.png" width="70%">
-<img src="https://github.com/dariotrinchero/beamer/releases/download/latest/presentation-5.png" width="70%">
+<img src="https://github.com/dariotrinchero/beamer/releases/download/latest/presentation-6.png" width="70%">
 </p>
 
 ## Getting started
@@ -67,9 +67,10 @@ Most-used Beamer constructs and their equivalents here. Overlays & columns come 
 | `\begin{columns}`                         | `#slide(composer: (1fr, 1fr))[left][right]`                       |
 | `\vfill`                                  | `#v(1fr)`                                                         |
 | `{\small ..}`                             | `#text(size: sizes.small)[..]`                                    |
-| `\emp[SciRed]{x}`, `\col{x}`              | `#emp(color: colors.sci-red)[x]`, `#col[x]`                       |
+| `\emp[SciRed]{x}`, `\col{x}`              | `#emp(colors.sci-red)[x]`, `#col[x]`                              |
 | `\becomes`, `\becomes*`, `\bang`          | `#becomes`, `#becomes-rev`, `#bang`                               |
 | `\begin{definition}[Title]`               | `#definition(title: [Title])[..]`; likewise `example`, `theorem`, `lemma`, `corollary`, `proof`, `note`, `alert-block` |
+| `\qedhere`                                | `#qedhere` (on a text line, not inside display math)              |
 | `\cite{key}`                              | `@key`                                                            |
 | `\backmatter`                             | `#show: backmatter`                                               |
 | references frame with `\nocite{*}`        | `#bibliography-slide(bibliography("references.bib", full: true))` |

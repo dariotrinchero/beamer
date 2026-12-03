@@ -54,12 +54,13 @@
 //--------------------------------------------------------------------------------------------------
 
 == Continuing
+=== Text styles & overlays
 
-Some text with #emp[emphasis] in #emp(color: colors.sci-red)[multiple colors], as well as more
-#col[subtle emphasis] by #col(color: colors.econ-sky-blue)[color alone]. See
-#text(size: sizes.small)[`su.typ`] for all defined colors.
+Some text with #emp[emphasis] in #emp(colors.sci-red)[multiple colors], as well as more
+#col[subtle emphasis] by #col(colors.econ-sky-blue)[color alone] #aside[(or a side remark)], and
+icons #fa-icon("\u{f0eb}"). See #text(size: sizes.small)[`su.typ`] for all defined colors.
 
-#v(1fr)
+#breath() // vertical space, then pause
 #theorem(title: [Theorem])[
   Example theorem (see also lemma and corollary)
 ]

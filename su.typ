@@ -121,15 +121,32 @@
  * Custom commands
  **************************************************************************************************/
 
-#let col(color: colors.edu-blue, it) = { text(fill: color, it) }
-#let emp(color: colors.milit-salmon, it) = { smallcaps(col(color: color, it)) }
+// Coloured text; arguments are forwarded to #text, so a colour can be passed positionally,
+// e.g. #col(colors.sci-red)[...], overriding the default set here
+#let col(..args) = {
+  set text(fill: colors.edu-blue)
+  text(..args)
+}
+#let emp(..args) = smallcaps({
+  set text(fill: colors.milit-salmon)
+  text(..args)
+})
 
 // Bold exclamation point
-#let bang = col(color: colors.sci-red, strong[!])
+#let bang = col(colors.sci-red, strong[!])
 
 // Inline horizontally-padded arrows
 #let becomes = $quad arrow.r.long quad$
 #let becomes-rev = $quad arrow.l.long quad$
+
+// Smaller, colored side remark, e.g. #aside[(up to sign)] or #aside(color: colors.agri-green)[e.g. ...]
+#let aside(color: colors.med-teal, size: 0.85em, it) = text(size: size, fill: color, it)
+
+// Vertical space (default 1fr), then a pause: #breath() or #breath(0.5em)
+#let breath(..args) = {
+  v(args.pos().at(0, default: 1fr))
+  pause
+}
 
 // Font Awesome 4 icon, as used by the LaTeX `fontawesome` package (requires `FontAwesome` font;
 // see https://fontawesome.com/v4/cheatsheet/ for codes)
@@ -175,9 +192,7 @@
 // Marker for itemize, sitting on baseline (cf. Beamer `rectangles` inner theme)
 #let list-marker(color: colors.edu-blue, size: 3.8pt) = box(square(size: size, fill: color))
 
-// Marker for enumerate; number (integer or content) in a filled square (size as Beamer's 2.25ex), its
-// bottom a touch below the baseline. The number is placed so that its baseline does not become the
-// box's (which would sink the square)
+// Marker for enumerate; number (integer or content) in a filled square (size as Beamer's 2.25ex)
 #let enum-marker(color: colors.edu-blue, size: 6.72pt, n) = box(
   move(dy: 0.4pt, rect(
     fill: color,
@@ -206,7 +221,7 @@
   set enum(
     indent: 0pt,
     body-indent: label-sep,
-    number-align: end + horizon,
+    number-align: end + top,
     numbering: n => list-label(enum-marker(color: color, n)),
   )
   set list(spacing: 7.3pt)
@@ -262,7 +277,7 @@
 #let titled-block(
   title: none,
   color: colors.edu-blue,
-  title-gap: 0.72em,
+  title-gap: 1.05em,
   body-style: it => it,
   body
 ) = block(
@@ -298,10 +313,14 @@
 #let lemma = theorem.with(name: [Lemma])
 #let corollary = theorem.with(name: [Corollary])
 
+#let qed-symbol = box(square(size: 0.6em, stroke: 0.5pt + colors.edu-blue))
+#let qed-placed = state("su-qed-placed", false)
+#let qedhere = { qed-placed.update(true); h(1fr); qed-symbol }
+
 #let proof(title: [Proof.], body) = titled-block(
   title: title,
   title-gap: 0.5em,
-  [#body #h(1fr) #box(square(size: 0.6em, stroke: 0.5pt + colors.edu-blue))]
+  [#qed-placed.update(false)#body #context if not qed-placed.get() [#h(1fr) #qed-symbol]]
 )
 
 // Block for general notes; lists inside also get note color
@@ -371,8 +390,8 @@
     if subtitle == none {
       content((x, 0.33), anchor: "base-west", title-style(title))
     } else {
-      content((x, 0.48), anchor: "base-west", title-style(title))
-      content((x, 0.2), anchor: "base-west", subtitle-style(subtitle))
+      content((x, 0.5), anchor: "base-west", title-style(title))
+      content((x, 0.18), anchor: "base-west", subtitle-style(subtitle))
     }
 
     // Logo, top right
@@ -419,6 +438,13 @@
 ) = touying-slide-wrapper(self => {
   if align != auto {
     self.store.align = align
+  }
+  // A continuation slide (split off by `---`, so opened by no new heading) shares its predecessor's
+  // number, like a further overlay of it
+  let config = if self.at("headings", default: ()) == () and not self.at("is-first-slide", default: true) {
+    utils.merge-dicts(config, config-common(freeze-slide-counter: true))
+  } else {
+    config
   }
   let title = if title == auto {
     utils.display-current-heading(level: 2, numbered: false)
