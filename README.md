@@ -70,6 +70,7 @@ Most-used Beamer constructs and their equivalents here. Overlays & columns come 
 | `\emp[SciRed]{x}`, `\col{x}`              | `#emp(color: colors.sci-red)[x]`, `#col[x]`                       |
 | `\becomes`, `\becomes*`, `\bang`          | `#becomes`, `#becomes-rev`, `#bang`                               |
 | `\begin{definition}[Title]`               | `#definition(title: [Title])[..]`; likewise `example`, `theorem`, `lemma`, `corollary`, `proof`, `note`, `alert-block` |
+| `\qedhere`                                | `#qedhere` (on a text line, not inside display math)              |
 | `\cite{key}`                              | `@key`                                                            |
 | `\backmatter`                             | `#show: backmatter`                                               |
 | references frame with `\nocite{*}`        | `#bibliography-slide(bibliography("references.bib", full: true))` |
